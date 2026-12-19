@@ -1,5 +1,6 @@
 """First-run checks for Presales Knowledge Factory."""
 
+import json
 import re
 from pathlib import Path
 
@@ -43,3 +44,31 @@ def test_new_kb_inherits_settings(monkeypatch, tmp_path):
         for key, value in settings.items():
             assert config[key] == value
             assert config["sources"][key] == "global"
+
+
+def test_sample_upload(monkeypatch, kb_dir):
+    sample = Path(__file__).resolve().parents[1] / "examples" / "pilot-rfp.md"
+    monkeypatch.setenv("OPENKB_API_TOKEN", "test-token")
+    monkeypatch.setattr("openkb.api_helpers.resolve_kb_alias", lambda name: kb_dir)
+    summary = "The pilot requires a deployment diagram and a test plan."
+
+    def respond(model, messages, step_name, **kwargs):
+        if step_name == "summary":
+            assert "hosting region is undecided" in str(messages)
+            return json.dumps({"description": "Pilot requirements", "content": summary})
+        if step_name == "concepts-plan":
+            return json.dumps({"create": [], "update": [], "related": []})
+        assert step_name == "summary-rewrite"
+        return summary
+
+    monkeypatch.setattr("openkb.agent.compiler._llm_call", respond)
+    with TestClient(create_app()) as client:
+        response = client.post(
+            "/api/v1/add",
+            headers={"Authorization": "Bearer test-token"},
+            data={"kb": "demo", "stream": "false"},
+            files={"files": (sample.name, sample.read_bytes(), "text/markdown")},
+        )
+        assert response.status_code == 200
+        assert response.json()["added_count"] == 1
+        assert summary in (kb_dir / "wiki" / "summaries" / sample.name).read_text()
