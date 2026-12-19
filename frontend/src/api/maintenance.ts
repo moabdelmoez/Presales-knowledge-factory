@@ -1,4 +1,4 @@
-import { apiFetch, apiStream, getToken, getApiBase } from "./client"
+import { apiFetch, apiStream, getToken, getApiBase, isEventData } from "./client"
 import i18n from "@/lib/i18n"
 
 /** One file's outcome in an `/api/v1/add` response (`AddFileItem`). */
@@ -16,6 +16,23 @@ export interface AddResult {
   added_count: number
   skipped_count: number
   failed_count: number
+}
+
+function isAddFileItem(value: unknown): value is AddFileItem {
+  return isEventData(value)
+    && typeof value.original_name === "string"
+    && (value.saved_path === null || typeof value.saved_path === "string")
+    && typeof value.status === "string"
+    && typeof value.message === "string"
+}
+
+function isAddResult(value: unknown): value is AddResult {
+  return isEventData(value)
+    && typeof value.kb === "string"
+    && Array.isArray(value.files) && value.files.every(isAddFileItem)
+    && typeof value.added_count === "number"
+    && typeof value.skipped_count === "number"
+    && typeof value.failed_count === "number"
 }
 
 /** One entry in a watcher's `recent_events` ring buffer (`WatchEventItem`). */
@@ -120,7 +137,7 @@ export async function streamUpload(
       const dataLine = lines.find((l) => l.startsWith("data: "))
       if (!eventLine || !dataLine) continue
       const event = eventLine.slice("event: ".length)
-      let data: any
+      let data: unknown
       try {
         data = JSON.parse(dataLine.slice("data: ".length))
       } catch {
@@ -128,16 +145,18 @@ export async function streamUpload(
         // instead of throwing out of the whole read loop.
         continue
       }
+      if (!isEventData(data)) continue
       switch (event) {
         case "file_start":
+          if (typeof data.original_name !== "string") continue
           fileCursor += 1
           onEvent({ type: "file_start", index: fileCursor, original_name: data.original_name })
           break
         case "file_done":
-          onEvent({ type: "file_done", index: fileCursor, file: data as AddFileItem })
+          if (isAddFileItem(data)) onEvent({ type: "file_done", index: fileCursor, file: data })
           break
         case "final":
-          onEvent({ type: "final", result: data as AddResult })
+          if (isAddResult(data)) onEvent({ type: "final", result: data })
           break
         case "error":
           onEvent({ type: "error", message: String(data.message ?? "") })

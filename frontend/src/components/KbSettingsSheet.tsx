@@ -238,6 +238,7 @@ function KbConfigSection({ kb }: { kb: string }) {
       <h3 className="text-[12px] font-semibold text-muted-foreground tracking-wide">{t('kbSettings:configHeading')}</h3>
 
       <OverrideRow
+        key={`model:${config.model}`}
         label={t('common:fields.model')}
         field="model"
         source={config.sources.model}
@@ -248,6 +249,7 @@ function KbConfigSection({ kb }: { kb: string }) {
         onRevert={() => setOverride('model', null)}
       />
       <OverrideRow
+        key={`language:${config.language}`}
         label={t('common:fields.wikiLanguage')}
         field="language"
         source={config.sources.language}
@@ -258,6 +260,7 @@ function KbConfigSection({ kb }: { kb: string }) {
         onRevert={() => setOverride('language', null)}
       />
       <OverrideRow
+        key={`pageindex_threshold:${config.pageindex_threshold}`}
         label={t('common:fields.threshold')}
         field="pageindex_threshold"
         source={config.sources.pageindex_threshold}
@@ -351,7 +354,6 @@ function OverrideRow({
   const { t } = useTranslation(['kbSettings', 'common'])
   const overridden = source === 'kb'
   const [draft, setDraft] = useState(effective)
-  useEffect(() => setDraft(effective), [effective])
 
   const inheritedBadge =
     source === 'global'
@@ -498,6 +500,7 @@ const initialRecompile: RecompileState = { status: 'idle', docs: [], summary: nu
  * Moved verbatim from `pages/KbDetail.tsx`.
  */
 function foldRecompile(s: RecompileState, ev: SseEvent, t: TFunction): RecompileState {
+  const { data } = ev
   switch (ev.event) {
     case 'start':
       return { status: 'running', docs: [], summary: null, error: null }
@@ -507,11 +510,12 @@ function foldRecompile(s: RecompileState, ev: SseEvent, t: TFunction): Recompile
         docs: [
           ...s.docs,
           {
-            name: ev.data?.doc_name ?? ev.data?.name ?? t('kbSettings:unnamed'),
-            type: ev.data?.type ?? '',
-            status: ev.data?.status ?? '',
-            elapsed: ev.data?.elapsed ?? null,
-            message: ev.data?.message ?? null,
+            name: typeof data.doc_name === 'string' ? data.doc_name
+              : typeof data.name === 'string' ? data.name : t('kbSettings:unnamed'),
+            type: typeof data.type === 'string' ? data.type : '',
+            status: typeof data.status === 'string' ? data.status : '',
+            elapsed: typeof data.elapsed === 'number' ? data.elapsed : null,
+            message: typeof data.message === 'string' ? data.message : null,
           },
         ],
       }
@@ -520,13 +524,13 @@ function foldRecompile(s: RecompileState, ev: SseEvent, t: TFunction): Recompile
         ...s,
         status: s.status === 'error' ? 'error' : 'done',
         summary: {
-          total: ev.data?.total ?? 0,
-          recompiled: ev.data?.recompiled ?? 0,
-          skipped: ev.data?.skipped ?? 0,
+          total: typeof data.total === 'number' ? data.total : 0,
+          recompiled: typeof data.recompiled === 'number' ? data.recompiled : 0,
+          skipped: typeof data.skipped === 'number' ? data.skipped : 0,
         },
       }
     case 'error':
-      return { ...s, status: 'error', error: ev.data?.message ?? t('kbSettings:recompileFailed') }
+      return { ...s, status: 'error', error: typeof data.message === 'string' ? data.message : t('kbSettings:recompileFailed') }
     default:
       return s
   }

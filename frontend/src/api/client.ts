@@ -136,7 +136,11 @@ export async function fetchAsBlobUrl(path: string): Promise<string> {
 
 export interface SseEvent {
   event: string
-  data: any
+  data: Record<string, unknown>
+}
+
+export function isEventData(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
 /**
@@ -182,10 +186,8 @@ export async function* apiStream(
       const eventLine = lines.find((l) => l.startsWith("event: "))
       const dataLine = lines.find((l) => l.startsWith("data: "))
       if (!eventLine || !dataLine) continue
-      yield {
-        event: eventLine.slice("event: ".length),
-        data: JSON.parse(dataLine.slice("data: ".length)),
-      }
+      const data: unknown = JSON.parse(dataLine.slice("data: ".length))
+      if (isEventData(data)) yield { event: eventLine.slice("event: ".length), data }
     }
   }
 }

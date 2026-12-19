@@ -37,6 +37,9 @@ jobs:
       - name: Install Presales Knowledge Factory
         run: npm run setup
 
+      - name: Lint frontend
+        run: npm --prefix frontend run lint -- --max-warnings 0
+
       - name: Install test tools
         run: uv sync --locked --extra dev --extra web --python 3.12
 

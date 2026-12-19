@@ -246,7 +246,7 @@ export function sourcesFromHistory(history: unknown): Source[] | null {
  *   - `start`     → ignored
  */
 export function foldSseEvent(state: ChatTurnState, event: SseEvent, kb: string): ChatTurnState {
-  const data = (event?.data ?? {}) as Record<string, unknown>
+  const data = event.data
   switch (event?.event) {
     case "delta": {
       const text = typeof data.text === "string" ? data.text : ""

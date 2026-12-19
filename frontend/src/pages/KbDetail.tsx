@@ -553,18 +553,6 @@ function ReaderBody({ kb, selected, page, pageError, selectedPath, hasPages, inv
   const [deleteImpact, setDeleteImpact] = useState<{ path: string; backlinks: string[] } | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  // Switching pages must never leak edit/confirm state into the next page.
-  useEffect(() => {
-    setEditing(false)
-    setDraft('')
-    setSaving(false)
-    setLinks(null)
-    setLinksError(null)
-    setCheckingDelete(false)
-    setDeleteImpact(null)
-    setDeleting(false)
-  }, [selectedPath])
-
   const pageReady = page && page.path === selectedPath
   const pageFailed = pageError && pageError.path === selectedPath
 
@@ -818,7 +806,7 @@ function LinkRefList({ label, refs }: { label: string; refs: string[] }) {
 function Reader(props: ReaderProps) {
   return (
     <div className="flex-1 min-w-0 overflow-y-auto scroll-edge-top">
-      <ReaderBody {...props} />
+      <ReaderBody key={props.selectedPath} {...props} />
     </div>
   )
 }
@@ -827,7 +815,7 @@ function Reader(props: ReaderProps) {
 function IndexReader(props: ReaderProps) {
   return (
     <div className="h-full overflow-y-auto scroll-edge-top">
-      <ReaderBody {...props} />
+      <ReaderBody key={props.selectedPath} {...props} />
     </div>
   )
 }
@@ -848,16 +836,8 @@ function UploadStatusIcon({ status }: { status: UploadStatus }) {
   }
 }
 
-/** Read-only slide-out reader for a document's converted source text.
- *
- * Presentational: the parent (DocumentsPane) owns the fetch, per-hash cache,
- * and memoized body, so this can unmount on close (Radix Dialog) yet re-open
- * instantly with un-reparsed Markdown. Radix Dialog supplies the modal a11y —
- * focus trap, initial + return focus, Escape, and background inert — and
- * `shown` keeps the last doc rendered through the exit animation (doc goes null
- * on close). The body scrolls independently and native find-in-page works (the
- * whole document is rendered, not virtualized). Documents are read-only
- * ingestion artifacts, so there is no edit affordance. */
+/** DocumentsPane caches the converted Markdown. AnimatePresence retains the
+ * drawer contents during exit, and Radix manages focus and keyboard dismissal. */
 function DocumentReaderDrawer({
   doc,
   body,
@@ -882,11 +862,6 @@ function DocumentReaderDrawer({
   const openerRef = useRef<HTMLElement | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const open = doc !== null
-  // Keep the last doc visible during the exit animation (doc is null once closed).
-  const [shown, setShown] = useState<WikiDocument | null>(doc)
-  useEffect(() => {
-    if (doc) setShown(doc)
-  }, [doc])
   // Reset scroll to top when switching documents.
   useEffect(() => {
     if (doc) scrollRef.current?.scrollTo(0, 0)
@@ -938,11 +913,11 @@ function DocumentReaderDrawer({
                   </span>
                   <div className="min-w-0">
                     <Dialog.Title asChild>
-                      <div className="truncate text-[13.5px] font-medium text-foreground">{shown?.name}</div>
+                      <div className="truncate text-[13.5px] font-medium text-foreground">{doc.name}</div>
                     </Dialog.Title>
                     <div className="mt-0.5 flex items-center gap-2 text-[12px] text-muted-foreground">
-                      {shown?.display_type && <span>{shown.display_type}</span>}
-                      {shown?.pages != null && <span>· {t('kb:docs.pages', { count: shown.pages })}</span>}
+                      {doc.display_type && <span>{doc.display_type}</span>}
+                      {doc.pages != null && <span>· {t('kb:docs.pages', { count: doc.pages })}</span>}
                       <span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-px text-[11px]">
                         <BookOpen className="h-3 w-3" />
                         {t('kb:docs.reader.readonly')}

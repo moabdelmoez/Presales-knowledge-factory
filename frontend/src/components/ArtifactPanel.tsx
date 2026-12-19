@@ -5,14 +5,7 @@ import { motion, useReducedMotion } from "motion/react"
 import { Presentation, Waypoints, FileCode, ExternalLink, Download, X, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { getDeckBlobUrl, getGraphBlobUrl, getOutputBlobUrl } from "@/api/artifacts"
-import type { Artifact } from "@/components/ArtifactCard"
-
-/** Stable identity for a viewable artifact (graph is one-per-kb; deck by name). */
-export function artifactKey(a: Artifact): string {
-  if (a.type === "graph") return `graph:${a.kb}`
-  if (a.type === "file") return `file:${a.kb}/${a.path}`
-  return `${a.type}:${a.kb}/${a.name}`
-}
+import { artifactKey, type Artifact } from "@/lib/artifacts"
 
 /** Human label for the header + switcher pill. */
 function artifactLabel(a: Artifact, t: TFunction): string {
@@ -68,9 +61,6 @@ export default function ArtifactPanel({
   const { t } = useTranslation(["artifacts", "common"])
   const reduce = useReducedMotion()
   const [width, setWidth] = useState<number>(loadWidth)
-  const [blobUrl, setBlobUrl] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-  const blobRef = useRef<string | null>(null)
   const panelRef = useRef<HTMLElement | null>(null)
   const activeKey = artifactKey(active)
 
@@ -94,42 +84,6 @@ export default function ArtifactPanel({
     window.addEventListener("resize", onResize)
     return () => window.removeEventListener("resize", onResize)
   }, [])
-
-  // (Re)load the active artifact's HTML blob whenever the active identity
-  // changes; revoke the blob it replaces.
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setBlobUrl(null)
-    fetchArtifactHtml(active, t)
-      .then((url) => {
-        if (cancelled) {
-          URL.revokeObjectURL(url)
-          return
-        }
-        if (blobRef.current) URL.revokeObjectURL(blobRef.current)
-        blobRef.current = url
-        setBlobUrl(url)
-      })
-      .catch((e) => {
-        if (!cancelled) toast.error(t("artifacts:loadError", { error: errMsg(e) }))
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeKey])
-
-  // Revoke the last blob on unmount.
-  useEffect(
-    () => () => {
-      if (blobRef.current) URL.revokeObjectURL(blobRef.current)
-    },
-    [],
-  )
 
   // A ref to the current drag's listener-teardown, so an unmount mid-drag can
   // tear it down (pointerup alone would otherwise be the only remover).
@@ -289,22 +243,55 @@ export default function ArtifactPanel({
         </div>
       )}
 
-      {/* body — sandboxed iframe of the artifact HTML (blob src, token-auth'd) */}
-      <div className="relative flex-1 min-h-0 bg-white">
-        {loading && (
-          <div className="absolute inset-0 grid place-items-center bg-background/60 text-muted-foreground">
-            <Loader2 className="w-5 h-5 animate-spin" />
-          </div>
-        )}
-        {blobUrl && (
-          <iframe
-            title={`artifact-${activeKey}`}
-            src={blobUrl}
-            sandbox="allow-scripts"
-            className="h-full w-full border-0 bg-white"
-          />
-        )}
-      </div>
+      <ArtifactPreview key={activeKey} active={active} />
     </motion.aside>
+  )
+}
+
+function ArtifactPreview({ active }: { active: Artifact }) {
+  const { t } = useTranslation(["artifacts", "common"])
+  const [blobUrl, setBlobUrl] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    let currentUrl: string | undefined
+    fetchArtifactHtml(active, t)
+      .then((url) => {
+        if (cancelled) {
+          URL.revokeObjectURL(url)
+          return
+        }
+        currentUrl = url
+        setBlobUrl(url)
+      })
+      .catch((e) => {
+        if (!cancelled) toast.error(t("artifacts:loadError", { error: errMsg(e) }))
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+      if (currentUrl) URL.revokeObjectURL(currentUrl)
+    }
+  }, [active, t])
+
+  return (
+    <div className="relative flex-1 min-h-0 bg-white">
+      {loading && (
+        <div className="absolute inset-0 grid place-items-center bg-background/60 text-muted-foreground">
+          <Loader2 className="w-5 h-5 animate-spin" />
+        </div>
+      )}
+      {blobUrl && (
+        <iframe
+          title={`artifact-${artifactKey(active)}`}
+          src={blobUrl}
+          sandbox="allow-scripts"
+          className="h-full w-full border-0 bg-white"
+        />
+      )}
+    </div>
   )
 }

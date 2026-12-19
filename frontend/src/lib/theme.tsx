@@ -1,16 +1,9 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { Sun, Moon, Monitor } from "lucide-react"
 import { useTranslation } from "react-i18next"
-
-type Theme = "light" | "dark" | "system"
-type Resolved = "light" | "dark"
+import { ThemeCtx, useTheme, type Theme, type Resolved } from "@/hooks/useTheme"
 
 const KEY = "openkb_theme"
-const ThemeCtx = createContext<{
-  theme: Theme
-  resolved: Resolved
-  setTheme: (t: Theme) => void
-} | null>(null)
 
 function systemDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -49,12 +42,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme])
 
   return <ThemeCtx.Provider value={{ theme, resolved, setTheme }}>{children}</ThemeCtx.Provider>
-}
-
-export function useTheme() {
-  const ctx = useContext(ThemeCtx)
-  if (!ctx) throw new Error("useTheme must be used within ThemeProvider")
-  return ctx
 }
 
 /** Theme toggle icon button (cycles light → dark → system). */

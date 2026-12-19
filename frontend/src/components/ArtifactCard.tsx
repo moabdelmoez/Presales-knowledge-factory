@@ -6,20 +6,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import { getSkillArchiveBlobUrl } from "@/api/artifacts"
-import type { GraphData } from "@/api/wiki"
-
-/**
- * A generated artifact produced by a `/deck`, `/skill`, or `/visualize` command.
- * Carries only REAL identifiers from the backend `final` event (`{name,status,
- * path}`) plus, for graphs, the real `getGraph` payload — no fabricated content.
- * Deck/graph render in the docked {@link ArtifactPanel} (opened via `onOpen`);
- * skill is an archive (download inline, never the panel).
- */
-export type Artifact =
-  | { type: "deck"; kb: string; name: string; status: string; path: string }
-  | { type: "skill"; kb: string; name: string; status: string; path: string }
-  | { type: "graph"; kb: string; graph: GraphData }
-  | { type: "file"; kb: string; name: string; path: string }
+import type { Artifact } from "@/lib/artifacts"
 
 /** Server output_dir is an absolute path; show only its final segment. */
 function baseName(path: string): string {

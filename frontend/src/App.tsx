@@ -46,26 +46,6 @@ function ConnectionDialog({
   onOpenChange: (v: boolean) => void
 }) {
   const { t } = useTranslation("common")
-  const [base, setBase] = useState("")
-  const [token, setToken] = useState("")
-  const [submitting, setSubmitting] = useState(false)
-
-  // Prefill from the stored connection each time the dialog opens.
-  useEffect(() => {
-    if (open) {
-      setBase(getApiBase())
-      setToken(getToken())
-      setSubmitting(false)
-    }
-  }, [open])
-
-  const submit = () => {
-    setSubmitting(true)
-    setConnection(base.trim(), token.trim())
-    // Full reload re-runs every page's fetches with the new credentials. The
-    // HashRouter route lives in the URL fragment, so the current view is kept.
-    window.location.reload()
-  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -78,49 +58,68 @@ function ConnectionDialog({
           <DialogDescription>{t("auth.description")}</DialogDescription>
         </DialogHeader>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            submit()
-          }}
-          className="space-y-3"
-        >
-          <div>
-            <label htmlFor="connection-token" className="text-[12px] font-medium text-muted-foreground">
-              {t("auth.tokenLabel")}
-            </label>
-            <input
-              id="connection-token"
-              autoFocus
-              type="password"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="Bearer token"
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label htmlFor="connection-base" className="text-[12px] font-medium text-muted-foreground">
-              {t("auth.baseLabel")}
-            </label>
-            <input
-              id="connection-base"
-              value={base}
-              onChange={(e) => setBase(e.target.value)}
-              placeholder="http://127.0.0.1:7566"
-              className={inputCls}
-            />
-          </div>
-
-          <DialogFooter>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-              {t("auth.connect")}
-            </Button>
-          </DialogFooter>
-        </form>
+        <ConnectionForm />
       </DialogContent>
     </Dialog>
+  )
+}
+
+function ConnectionForm() {
+  const { t } = useTranslation("common")
+  const [base, setBase] = useState(getApiBase)
+  const [token, setToken] = useState(getToken)
+  const [submitting, setSubmitting] = useState(false)
+
+  const submit = () => {
+    setSubmitting(true)
+    setConnection(base.trim(), token.trim())
+    // Full reload re-runs every page's fetches with the new credentials. The
+    // HashRouter route lives in the URL fragment, so the current view is kept.
+    window.location.reload()
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        submit()
+      }}
+      className="space-y-3"
+    >
+      <div>
+        <label htmlFor="connection-token" className="text-[12px] font-medium text-muted-foreground">
+          {t("auth.tokenLabel")}
+        </label>
+        <input
+          id="connection-token"
+          autoFocus
+          type="password"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          placeholder="Bearer token"
+          className={inputCls}
+        />
+      </div>
+      <div>
+        <label htmlFor="connection-base" className="text-[12px] font-medium text-muted-foreground">
+          {t("auth.baseLabel")}
+        </label>
+        <input
+          id="connection-base"
+          value={base}
+          onChange={(e) => setBase(e.target.value)}
+          placeholder="http://127.0.0.1:7566"
+          className={inputCls}
+        />
+      </div>
+
+      <DialogFooter>
+        <Button type="submit" disabled={submitting}>
+          {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+          {t("auth.connect")}
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }
 

@@ -4,11 +4,13 @@ import { useTranslation, Trans } from "react-i18next"
 import type { TFunction } from "i18next"
 import { ArrowLeft, FileText, FolderInput, Loader2, BookText, CheckCircle2, CircleStop } from "lucide-react"
 import { toast } from "sonner"
-import ChatInput, { slashCommands, type SlashCommand } from "@/components/ChatInput"
+import ChatInput from "@/components/ChatInput"
+import { slashCommands, type SlashCommand } from "@/lib/slashCommands"
 import MarkdownView from "@/components/MarkdownView"
-import ArtifactCard, { type Artifact } from "@/components/ArtifactCard"
+import ArtifactCard from "@/components/ArtifactCard"
+import { artifactKey, type Artifact } from "@/lib/artifacts"
 import { AnimatePresence } from "motion/react"
-import ArtifactPanel, { artifactKey } from "@/components/ArtifactPanel"
+import ArtifactPanel from "@/components/ArtifactPanel"
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle,
 } from "@/components/ui/sheet"
@@ -62,7 +64,7 @@ function foldArtifactEvent(
   kb: string,
   t: TFunction,
 ): ArtifactTurn {
-  const data = (event?.data ?? {}) as Record<string, unknown>
+  const data = event.data
   switch (event?.event) {
     case "start":
       return { ...state, phase: t("chat:phase.generating") }
@@ -418,7 +420,7 @@ export default function ChatSession() {
       for await (const event of stream) {
         patch((t) => foldSseEvent(t, event, activeKb))
         if (event.event === "final" && typeof event.data?.session_id === "string") {
-          const sid = event.data.session_id as string
+          const sid = event.data.session_id
           if (sid && sid !== sessionIdRef.current) {
             sessionIdRef.current = sid
             // The live turn (incl. its streamed artifacts) IS this session — tell

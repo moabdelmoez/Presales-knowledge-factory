@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
-import { useTheme } from '@/lib/theme'
+import { useTheme, type Resolved } from '@/hooks/useTheme'
 
 /** Guard for [text](url) links: only render a real anchor for http(s) or
  *  scheme-less (relative) URLs. Anything with another scheme (javascript:,
@@ -12,7 +12,7 @@ import { useTheme } from '@/lib/theme'
  *  that: collapse ALL whitespace/control chars, then only permit an explicit
  *  `scheme:` when it is http(s). The caller also trims the raw URL for the href. */
 const isSafeUrl = (u: string) => {
-  const s = u.replace(/[\u0000-\u0020\u007f-\u009f]/g, '')
+  const s = u.replace(/[\p{Cc} ]/gu, '')
   const scheme = /^[a-z][a-z0-9+.-]*:/i.exec(s)
   return scheme ? /^https?:/i.test(scheme[0]) : true
 }
@@ -182,13 +182,16 @@ function MathBlock({ tex }: { tex: string }) {
  */
 function MermaidBlock({ code }: { code: string }) {
   const { resolved } = useTheme()
+  return <MermaidDiagram key={resolved + code} code={code} resolved={resolved} />
+}
+
+function MermaidDiagram({ code, resolved }: { code: string; resolved: Resolved }) {
   const ref = useRef<HTMLDivElement>(null)
   const [error, setError] = useState(false)
   const id = 'mmd-' + useId().replace(/[^a-zA-Z0-9]/g, '')
 
   useEffect(() => {
     let cancelled = false
-    setError(false)
     import('mermaid')
       .then(async ({ default: mermaid }) => {
         mermaid.initialize({
