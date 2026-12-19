@@ -1,0 +1,45 @@
+{
+  "tabs": {
+    "model": "Model",
+    "general": "General",
+    "conn": "Data sources",
+    "about": "About"
+  },
+  "savedToast": "Global defaults saved",
+  "saveChanges": "Save changes",
+  "unsaved": "Unsaved changes",
+  "modelSection": {
+    "title": "Model & threshold",
+    "desc": "Global default model & threshold (written to ~/.config/openkb/global.yaml; each KB can inherit or override in its own settings)",
+    "thresholdInvalid": "Threshold must be a whole number of 1 or more."
+  },
+  "credSection": {
+    "title": "Default credentials",
+    "desc": "Global default API credentials (written to ~/.config/openkb/.env; a KB's own .env and process env vars take precedence)",
+    "clearPending": "Marked for removal; takes effect on save",
+    "undoClear": "Undo"
+  },
+  "general": {
+    "langDesc": "Language used for generated wiki pages.",
+    "entityTypesDesc": "The vocabulary used to classify entities extracted at compile time; each KB can inherit or override it in its own settings.",
+    "entityTypesNote": "Changes apply to future recompiles only; existing entity pages keep their current type.",
+    "kbRootLabel": "Knowledge base root",
+    "kbRootDesc": "Default location for new knowledge bases (<root>/<name>); leave empty to restore the built-in default. Individual KBs can set a custom path at creation.",
+    "kbRootPlaceholder": "e.g. ~/openkb",
+    "kbRootEnvPinned": "Pinned by the OPENKB_KB_ROOT environment variable; edits here won't take effect until it's unset."
+  },
+  "conn": {
+    "note": "Cloud connectors are in development. To add a local file, open a knowledge base and choose Documents."
+  },
+  "about": {
+    "links": {
+      "repo": "Project on GitHub",
+      "pageindex": "PageIndex (retrieval engine)",
+      "docs": "PageIndex documentation",
+      "company": "Vectify AI (company)"
+    },
+    "blurb": "Upload RFPs and proposal notes to build a linked wiki. Ask questions across the documents in each knowledge base.",
+    "byline": "Powered by OpenKB and PageIndex from Vectify AI.",
+    "engine": "OpenKB source code"
+  }
+}

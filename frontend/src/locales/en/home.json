@@ -1,0 +1,10 @@
+{
+  "greeting": "What would you like to ask?",
+  "baseCount_one": "{{count}} knowledge base",
+  "baseCount_other": "{{count}} knowledge bases",
+  "loadingSessions": "Loading recent sessions…",
+  "sessionsError": "Some sessions couldn’t load.",
+  "noSessions": "Your conversations will appear here after you ask your first question.",
+  "recentSessions": "Recent sessions",
+  "untitledSession": "Untitled session"
+}

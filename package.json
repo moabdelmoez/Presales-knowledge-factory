@@ -1,0 +1,11 @@
+{
+  "name": "presales-knowledge-factory",
+  "private": true,
+  "scripts": {
+    "setup": "npm --prefix frontend ci && npm run build && uv sync --locked --python 3.12 --extra web",
+    "build": "npm --prefix frontend run build",
+    "prestart": "node -e \"if (!require('fs').existsSync('openkb/web/index.html')) { console.error('Missing web app. Run npm run setup first.'); process.exit(1) }\"",
+    "start": "uv run --no-sync openkb-web",
+    "dev": "npm --prefix frontend run dev"
+  }
+}

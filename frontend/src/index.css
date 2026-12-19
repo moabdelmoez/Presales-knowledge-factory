@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 222 12% 36%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.625rem;
+    --sidebar-background: 220 26% 97%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --glass-border: var(--border);
+    --accent-brand: 224 74% 46%;
+    --brand-contrast: 0 0% 100%;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --dur-press: 120ms;
+    --dur-fast: 160ms;
+    --dur-modal: 240ms;
+    --r-lg: 14px;
+    --r-md: 10px;
+    --r-sm: 8px;
+    --shadow-glass: 0 14px 34px -16px rgb(24 38 80 / 0.20);
+    --shadow-glass-lg: 0 30px 60px -18px rgb(24 38 80 / 0.28), 0 10px 24px -12px rgb(24 38 80 / 0.16);
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 220 12% 74%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --accent-brand: 217 95% 74%;
+    --brand-contrast: 224 55% 12%;
+    --shadow-glass: 0 14px 34px -14px rgb(0 0 0 / 0.55);
+    --shadow-glass-lg: 0 30px 64px -14px rgb(0 0 0 / 0.66), 0 10px 26px -10px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+
+@layer components {
+  .glass, .glass-2 { background: hsl(var(--background)); }
+  .icon-action {
+    @apply inline-grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground;
+  }
+  .primary-action {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-accent-brand text-brand-contrast px-4 text-sm font-semibold hover:brightness-95;
+  }
+  .page-width {
+    @apply mx-auto w-full max-w-[1040px] px-4 sm:px-6 lg:px-10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+  }
+  :where(button, a[href], select, summary, label[for], input[type="checkbox"], input[type="radio"], [role="menuitem"], [role="button"]) { cursor: pointer; }
+  :where(button, input, select, textarea):disabled { cursor: not-allowed; }
+  :where(button, input:not([type="checkbox"], [type="radio"]), select, [role="menuitem"]) { min-height: 44px; }
+  :where(button) { min-width: 44px; }
+  :where(button, a[href]):active { filter: brightness(.9); }
+  input::placeholder, textarea::placeholder { color: hsl(var(--muted-foreground)); }
+  h1, h2, h3, p { overflow-wrap: anywhere; }
+}
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid hsl(var(--accent-brand));
+  outline-offset: -2px;
+}
+@supports selector(:has(*)) {
+  .composer:has(textarea:focus-visible) {
+    outline: 2px solid hsl(var(--accent-brand));
+    outline-offset: 1px;
+  }
+  .composer textarea:focus-visible { outline: none; }
+}
+:is(.primary-action, .bg-accent-brand):focus-visible {
+  outline-color: hsl(var(--brand-contrast));
+  outline-offset: -4px;
+}
+@media (max-width: 767px) {
+  input:not([type="checkbox"], [type="radio"]), textarea { font-size: 16px; }
+}
+
+/* ---------- custom ---------- */
+.font-mono2 { font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,.14); border-radius: 8px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,.24); border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+::selection { background: rgba(37, 99, 235, .16); }

@@ -1,0 +1,66 @@
+{
+  "loading": "Loading…",
+  "pageLoadError": "Failed to load page: {{error}}",
+  "noChanges": "No changes to save",
+  "saveError": "Save failed: {{error}}",
+  "configLoadError": "Failed to load config: {{error}}",
+  "actions": {
+    "retry": "Retry",
+    "newKb": "New knowledge base",
+    "close": "Close",
+    "refresh": "Refresh",
+    "cancel": "Cancel"
+  },
+  "fields": {
+    "model": "Model",
+    "wikiLanguage": "Wiki output language",
+    "threshold": "PageIndex threshold (pages)",
+    "entityTypes": "Entity types"
+  },
+  "entityTypes": {
+    "placeholder": "Add a type, press Enter",
+    "removeAria": "Remove type {{type}}",
+    "always": "always included"
+  },
+  "errors": {
+    "requestFailed": "Request failed",
+    "uploadFailed": "Upload failed: {{detail}}"
+  },
+  "nav": {
+    "menu": "Open navigation",
+    "expand": "Show sidebar",
+    "collapse": "Hide sidebar",
+    "home": "Home",
+    "kbs": "Knowledge bases",
+    "settings": "Settings"
+  },
+  "titlebar": {
+    "chat": "Chat",
+    "local": "Local"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "toggleTitle": "Theme: {{label}} (click to switch)",
+    "toggleAria": "Theme: {{label}}"
+  },
+  "auth": {
+    "title": "Access token required",
+    "description": "This server has an access token configured (OPENKB_API_TOKEN). Enter the token to continue; it is stored only in this browser.",
+    "tokenLabel": "Access token",
+    "baseLabel": "API address (optional; leave blank to use the current origin)",
+    "connect": "Connect"
+  },
+  "catalog": {
+    "loading": "Loading knowledge bases…",
+    "error": "Couldn’t load knowledge bases. Check your connection and try again.",
+    "empty": "No knowledge bases yet",
+    "start": "Create a knowledge base and upload your first document to start asking questions.",
+    "docs_one": "{{count}} document",
+    "docs_other": "{{count}} documents"
+  },
+  "connector": {
+    "issues": "View GitHub issues"
+  }
+}

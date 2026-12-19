@@ -1,0 +1,12 @@
+Presales Knowledge Factory
+
+This distribution includes software from OpenKB by Vectify AI and contributors.
+https://github.com/VectifyAI/OpenKB
+Source revision ff54396e575ee6feb0113b631a34caa082b441cc
+The upstream Apache License, Version 2.0 is included in LICENSE.
+
+Presales changes include the frontend and its English interface, project
+branding, installation scripts, documentation, packaging, CI, and tests.
+The OpenKB initialization code in openkb/cli.py lets new web knowledge bases
+inherit global settings. The original upstream examples and PyPI publishing
+workflow are omitted. A fictional presales exercise is included instead.

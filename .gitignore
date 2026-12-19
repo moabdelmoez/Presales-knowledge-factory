@@ -1,0 +1,37 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+dist/
+build/
+.venv/
+venv/
+node_modules/
+/openkb/web/
+*.log
+.DS_Store
+
+# Local settings and credentials
+/config.yaml
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/
+docs/internal/
+
+# Knowledge bases, source documents and generated output
+*.db
+*.sqlite*
+*.db-*
+raw/
+wiki/
+.openkb/
+output/
+storage/
+kbs/
+my-kb/
